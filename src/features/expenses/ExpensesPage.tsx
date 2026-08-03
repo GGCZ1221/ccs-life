@@ -24,7 +24,7 @@ import {
 import { ExpenseFormModal } from './ExpenseFormModal'
 import { SavingsGoalFormModal } from './SavingsGoalFormModal'
 
-const GOAL_ICON_MAP: Record<string, React.ComponentType<{ size?: number }>> = {
+const GOAL_ICON_MAP: Record<string, React.ComponentType<any>> = {
   plane: Plane,
   shield: Shield,
   book: BookIcon,
@@ -33,7 +33,7 @@ const GOAL_ICON_MAP: Record<string, React.ComponentType<{ size?: number }>> = {
   star: Star,
 }
 
-const EXPENSE_ICONS: Record<ExpenseCategory, React.ComponentType<{ size?: number }>> = {
+const EXPENSE_ICONS: Record<ExpenseCategory, React.ComponentType<any>> = {
   food: UtensilsCrossed,
   gift: Gift,
   travel: Plane,

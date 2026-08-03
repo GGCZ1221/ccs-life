@@ -16,6 +16,15 @@ import { createSeedData } from '@/lib/seedData'
 import { generateId } from '@/lib/id'
 import { nowISO, todayStr } from '@/lib/date'
 
+// Internal flag for data corruption
+let dataWasCorrupted = false
+export function wasDataCorrupted(): boolean {
+  return dataWasCorrupted
+}
+export function clearDataCorruptedFlag(): void {
+  dataWasCorrupted = false
+}
+
 interface StoreState {
   settings: AppSettings
   tasks: Task[]
@@ -82,10 +91,10 @@ interface StoreState {
   completeOnboarding: (userName: string) => void
   loadSeedData: () => void
 
-  // Global actions
-  exportData: () => BackupData
-  importData: (data: BackupData) => void
-  resetAllData: () => void
+      // Global actions
+      exportData: () => Promise<BackupData>
+      importData: (data: BackupData) => void
+      resetAllData: () => void
 }
 
 const defaultSettings: AppSettings = {
@@ -508,11 +517,9 @@ export const useAppStore = create<StoreState>()(
       },
 
       // ===== Global Actions =====
-      exportData: () => {
+      exportData: async () => {
         const state = get()
-        return {
-          version: '1.0.0',
-          exportDate: nowISO(),
+        const dataFields: Omit<BackupData, 'version' | 'exportDate' | 'appVersion' | 'checksum' | 'stats'> = {
           settings: state.settings,
           tasks: state.tasks,
           exerciseRecords: state.exerciseRecords,
@@ -524,6 +531,46 @@ export const useAppStore = create<StoreState>()(
           mealRecords: state.mealRecords,
           foodOptions: state.foodOptions,
           weeklyReviews: state.weeklyReviews,
+        }
+
+        const stats = {
+          totalRecords: 0,
+          tasks: state.tasks.length,
+          exerciseRecords: state.exerciseRecords.length,
+          expenses: state.expenses.length,
+          savingsGoals: state.savingsGoals.length,
+          moodEntries: state.moodEntries.length,
+          habits: state.habits.length,
+          habitLogs: state.habitLogs.length,
+          mealRecords: state.mealRecords.length,
+          foodOptions: state.foodOptions.length,
+          weeklyReviews: state.weeklyReviews.length,
+        }
+        stats.totalRecords =
+          stats.tasks + stats.exerciseRecords + stats.expenses + stats.savingsGoals +
+          stats.moodEntries + stats.habits + stats.habitLogs + stats.mealRecords +
+          stats.foodOptions + stats.weeklyReviews
+
+        // Compute checksum
+        let checksum = ''
+        try {
+          const json = JSON.stringify(dataFields)
+          const encoder = new TextEncoder()
+          const buffer = encoder.encode(json)
+          const hashBuffer = await crypto.subtle.digest('SHA-256', buffer)
+          const hashArray = Array.from(new Uint8Array(hashBuffer))
+          checksum = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('')
+        } catch {
+          checksum = 'fallback-' + JSON.stringify(dataFields).length
+        }
+
+        return {
+          version: '1.0.0',
+          exportDate: nowISO(),
+          appVersion: '1.0.0',
+          checksum,
+          stats,
+          ...dataFields,
         }
       },
 
@@ -579,6 +626,33 @@ export const useAppStore = create<StoreState>()(
         foodOptions: state.foodOptions,
         weeklyReviews: state.weeklyReviews,
       }),
+      onRehydrateStorage: () => {
+        return (state, error) => {
+          if (error) {
+            console.warn('[CCsLife] localStorage 数据恢复失败:', error)
+            dataWasCorrupted = true
+          }
+          if (state) {
+            // Ensure all array fields are valid
+            const arrayFields: (keyof typeof state)[] = [
+              'tasks', 'exerciseRecords', 'expenses', 'savingsGoals',
+              'moodEntries', 'habits', 'habitLogs', 'mealRecords',
+              'foodOptions', 'weeklyReviews',
+            ]
+            for (const field of arrayFields) {
+              if (!Array.isArray(state[field])) {
+                console.warn(`[CCsLife] 数据字段 ${field} 不是数组，已重置`)
+                ;(state as Record<string, unknown>)[field] = []
+              }
+            }
+            // Ensure settings is an object
+            if (!state.settings || typeof state.settings !== 'object') {
+              console.warn('[CCsLife] settings 无效，使用默认设置')
+              state.settings = { ...defaultSettings }
+            }
+          }
+        }
+      },
     }
   )
 )

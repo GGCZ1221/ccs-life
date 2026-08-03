@@ -10,7 +10,7 @@ import type { ExerciseRecord, ExerciseType } from '@/types'
 import { EXERCISE_TYPE_LABELS } from '@/types'
 import { Footprints, Waves, Dumbbell, Bike, Heart, Sparkles, MoveRight } from 'lucide-react'
 
-const EXERCISE_ICONS: Record<ExerciseType, React.ComponentType<{ size?: number }>> = {
+const EXERCISE_ICONS: Record<ExerciseType, React.ComponentType<any>> = {
   running: MoveRight,
   walking: Footprints,
   swimming: Waves,

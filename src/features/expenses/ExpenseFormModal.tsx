@@ -12,7 +12,7 @@ import {
   ShoppingCart, Bus, Music, HeartPulse, BookOpen, MoreHorizontal,
 } from 'lucide-react'
 
-const EXPENSE_ICONS: Record<ExpenseCategory, React.ComponentType<{ size?: number }>> = {
+const EXPENSE_ICONS: Record<ExpenseCategory, React.ComponentType<any>> = {
   food: UtensilsCrossed,
   gift: Gift,
   travel: Plane,

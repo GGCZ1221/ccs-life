@@ -18,7 +18,7 @@ const MOODS: Mood[] = ['happy', 'calm', 'fulfilled', 'tired', 'anxious', 'sad']
 
 export function MoodPage() {
   const moodEntries = useAppStore((s) => s.moodEntries)
-  const { saveMoodEntry } = useAppStore()
+  const saveMoodEntry = useAppStore((s) => s.saveMoodEntry)
   const { showToast } = useToast()
 
   const [showFormModal, setShowFormModal] = useState(false)

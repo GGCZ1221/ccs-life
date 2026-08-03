@@ -22,7 +22,7 @@ type FilterOption = 'all' | 'pending' | 'completed'
 
 export function TasksPage() {
   const tasks = useAppStore((s) => s.tasks)
-  const { postponeYesterdayTasks } = useAppStore()
+  const postponeYesterdayTasks = useAppStore((s) => s.postponeYesterdayTasks)
   const { showToast } = useToast()
 
   const [selectedDate, setSelectedDate] = useState(todayStr())

@@ -14,7 +14,7 @@ interface MoodEntryCardProps {
 }
 
 export function MoodEntryCard({ entry, onEdit }: MoodEntryCardProps) {
-  const { deleteMoodEntry } = useAppStore()
+  const deleteMoodEntry = useAppStore((s) => s.deleteMoodEntry)
   const { showToast } = useToast()
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 

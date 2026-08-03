@@ -23,7 +23,8 @@ interface TaskFormModalProps {
 }
 
 export function TaskFormModal({ open, onClose, editingTask }: TaskFormModalProps) {
-  const { addTask, updateTask } = useAppStore()
+  const addTask = useAppStore((s) => s.addTask)
+  const updateTask = useAppStore((s) => s.updateTask)
   const { showToast } = useToast()
 
   const [title, setTitle] = useState('')

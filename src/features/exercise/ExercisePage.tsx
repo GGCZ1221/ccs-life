@@ -22,7 +22,7 @@ import {
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts'
 import { ExerciseFormModal } from './ExerciseFormModal'
 
-const EXERCISE_ICONS: Record<ExerciseType, React.ComponentType<{ size?: number }>> = {
+const EXERCISE_ICONS: Record<ExerciseType, React.ComponentType<any>> = {
   running: MoveRight,
   walking: Footprints,
   swimming: Waves,
@@ -99,7 +99,7 @@ export function ExercisePage() {
   }
 
   const targetCount = goalCount
-  const targetMinutes = goalMinutes
+  const targetMinutes = goalMinutes || 0
 
   return (
     <div className="pb-24">

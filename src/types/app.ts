@@ -24,6 +24,9 @@ export interface AppSettings {
 export interface BackupData {
   version: string
   exportDate: ISODateTimeString
+  appVersion: string
+  checksum: string
+  stats: BackupStats
   settings: AppSettings
   tasks: Task[]
   exerciseRecords: ExerciseRecord[]
@@ -35,6 +38,38 @@ export interface BackupData {
   mealRecords: MealRecord[]
   foodOptions: FoodOption[]
   weeklyReviews: WeeklyReview[]
+}
+
+export interface BackupStats {
+  totalRecords: number
+  tasks: number
+  exerciseRecords: number
+  expenses: number
+  savingsGoals: number
+  moodEntries: number
+  habits: number
+  habitLogs: number
+  mealRecords: number
+  foodOptions: number
+  weeklyReviews: number
+}
+
+export interface ImportPreview {
+  stats: BackupStats
+  hasIssues: boolean
+  issues: string[]
+  version: string
+  exportDate: string
+}
+
+export interface StorageHealth {
+  healthy: boolean
+  quotaUsed: number
+  quotaTotal: number
+  quotaPercent: number
+  dataSize: number
+  dataSizeFormatted: string
+  issue?: string
 }
 
 export interface AppStore {

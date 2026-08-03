@@ -18,7 +18,7 @@ import {
 import { MealFormModal } from './MealFormModal'
 import { FoodSpinWheel } from './FoodSpinWheel'
 
-const MEAL_ICONS: Record<MealType, React.ComponentType<{ size?: number }>> = {
+const MEAL_ICONS: Record<MealType, React.ComponentType<any>> = {
   breakfast: Coffee,
   lunch: Sun,
   dinner: Moon,

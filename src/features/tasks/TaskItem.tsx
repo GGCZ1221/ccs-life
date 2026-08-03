@@ -20,7 +20,10 @@ interface TaskItemProps {
 }
 
 export function TaskItem({ task, onEdit }: TaskItemProps) {
-  const { toggleTaskComplete, toggleTopThree, deleteTask, postponeTask } = useAppStore()
+  const toggleTaskComplete = useAppStore((s) => s.toggleTaskComplete)
+  const toggleTopThree = useAppStore((s) => s.toggleTopThree)
+  const deleteTask = useAppStore((s) => s.deleteTask)
+  const postponeTask = useAppStore((s) => s.postponeTask)
   const { showToast } = useToast()
   const [showActions, setShowActions] = useState(false)
 

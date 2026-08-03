@@ -19,7 +19,7 @@ interface MoodFormModalProps {
 }
 
 export function MoodFormModal({ open, onClose, editingEntry, initialDate }: MoodFormModalProps) {
-  const { saveMoodEntry } = useAppStore()
+  const saveMoodEntry = useAppStore((s) => s.saveMoodEntry)
   const { showToast } = useToast()
 
   const [mood, setMood] = useState<Mood | ''>('')

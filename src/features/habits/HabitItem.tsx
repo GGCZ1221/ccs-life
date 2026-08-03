@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import confetti from 'canvas-confetti'
 import {
   Moon, Sun, Droplet, Pill, Dumbbell, Book, PiggyBank, CheckCircle2, Flame, Clock,
@@ -7,7 +6,7 @@ import type { Habit } from '@/types'
 import { useAppStore } from '@/store/useAppStore'
 import { cn } from '@/lib/utils'
 
-const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+const ICON_MAP: Record<string, React.ComponentType<any>> = {
   moon: Moon,
   sun: Sun,
   droplet: Droplet,
@@ -26,7 +25,8 @@ interface HabitItemProps {
 }
 
 export function HabitItem({ habit, date, isCompleted, timeValue, streak }: HabitItemProps) {
-  const { toggleHabitLog, setHabitTimeValue } = useAppStore()
+  const toggleHabitLog = useAppStore((s) => s.toggleHabitLog)
+  const setHabitTimeValue = useAppStore((s) => s.setHabitTimeValue)
 
   const fireConfetti = () => {
     confetti({

@@ -19,9 +19,10 @@ import { cn } from '@/lib/utils'
 import type { Habit } from '@/types'
 
 export function HabitsPage() {
-  const habits = useAppStore((s) => s.habits.filter((h) => h.isActive))
+  const allHabits = useAppStore((s) => s.habits)
+  const habits = useMemo(() => allHabits.filter((h) => h.isActive), [allHabits])
   const habitLogs = useAppStore((s) => s.habitLogs)
-  const { deleteHabit } = useAppStore()
+  const deleteHabit = useAppStore((s) => s.deleteHabit)
   const { showToast } = useToast()
 
   const today = todayStr()

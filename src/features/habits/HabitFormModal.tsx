@@ -33,7 +33,8 @@ interface HabitFormModalProps {
 }
 
 export function HabitFormModal({ open, onClose, editingHabit }: HabitFormModalProps) {
-  const { addHabit, updateHabit } = useAppStore()
+  const addHabit = useAppStore((s) => s.addHabit)
+  const updateHabit = useAppStore((s) => s.updateHabit)
   const { showToast } = useToast()
 
   const [name, setName] = useState('')

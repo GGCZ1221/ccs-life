@@ -8,7 +8,7 @@ import { SAVINGS_GOAL_COLORS, SAVINGS_GOAL_ICONS } from '@/lib/constants'
 import type { SavingsGoal } from '@/types'
 import { Plane, Shield, Book as BookIcon, Gift, Heart, Star } from 'lucide-react'
 
-const ICON_MAP: Record<string, React.ComponentType<{ size?: number }>> = {
+const ICON_MAP: Record<string, React.ComponentType<any>> = {
   plane: Plane,
   shield: Shield,
   book: BookIcon,
