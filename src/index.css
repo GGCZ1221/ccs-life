@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background-color: #FAF5ED;
+    color: #5A4F44;
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: #3D3530;
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+
+  input, textarea, select {
+    font-family: inherit;
+    outline: none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #E8D5B7;
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #D4B896;
+  }
+}
+
+@layer components {
+  .card-base {
+    @apply bg-white rounded-lg shadow-soft border border-champagne-200/50;
+  }
+
+  .btn-primary {
+    @apply px-5 py-2.5 rounded-full bg-champagne-500 text-white text-body-sm font-medium
+           transition-all hover:bg-champagne-600 active:scale-95
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply px-5 py-2.5 rounded-full bg-white text-champagne-500 text-body-sm font-medium
+           border border-champagne-300 transition-all hover:bg-champagne-100
+           active:scale-95;
+  }
+
+  .btn-ghost {
+    @apply px-5 py-2.5 rounded-full bg-champagne-200/60 text-ink-500 text-body-sm
+           transition-all hover:bg-champagne-200 active:scale-95;
+  }
+
+  .input-base {
+    @apply w-full px-4 py-2.5 rounded-sm bg-champagne-50 border border-champagne-200
+           text-ink-700 text-body placeholder:text-ink-300
+           transition-all focus:border-champagne-400 focus:bg-white;
+  }
+
+  .tag-base {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-caption font-medium;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}

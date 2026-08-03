@@ -1,0 +1,323 @@
+import { useState, useRef, useEffect } from 'react'
+import { useAppStore } from '@/store/useAppStore'
+import { useToast } from '@/components/ui/Toast'
+import { Card } from '@/components/ui/Card'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { exportData as downloadBackup, parseBackupData } from '@/lib/backup'
+import { DEFAULT_EXERCISE_GOAL } from '@/lib/constants'
+import {
+  User, Settings, Database, Info, Download, Upload, Trash2,
+  Edit3, Check, X, Sparkles,
+} from 'lucide-react'
+
+export function SettingsPage() {
+  const settings = useAppStore((s) => s.settings)
+  const updateSettings = useAppStore((s) => s.updateSettings)
+  const storeImportData = useAppStore((s) => s.importData)
+  const resetAllData = useAppStore((s) => s.resetAllData)
+  const storeState = useAppStore.getState()
+  const { showToast } = useToast()
+
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // Personal info state
+  const [editingName, setEditingName] = useState(false)
+  const [userName, setUserName] = useState(settings.userName ?? '')
+
+  // Preferences state
+  const [dailyWaterGoal, setDailyWaterGoal] = useState(settings.dailyWaterGoal)
+  const [monthlyBudget, setMonthlyBudget] = useState(settings.monthlyBudget?.toString() ?? '')
+  const [exerciseCount, setExerciseCount] = useState(
+    settings.weeklyExerciseGoal?.weeklyTargetCount ?? DEFAULT_EXERCISE_GOAL.weeklyTargetCount,
+  )
+  const [exerciseMinutes, setExerciseMinutes] = useState(
+    settings.weeklyExerciseGoal?.weeklyTargetMinutes?.toString() ?? String(DEFAULT_EXERCISE_GOAL.weeklyTargetMinutes),
+  )
+
+  // Confirm dialogs
+  const [showResetConfirm, setShowResetConfirm] = useState(false)
+
+  useEffect(() => {
+    setUserName(settings.userName ?? '')
+  }, [settings.userName])
+
+  useEffect(() => {
+    setDailyWaterGoal(settings.dailyWaterGoal)
+    setMonthlyBudget(settings.monthlyBudget?.toString() ?? '')
+    setExerciseCount(
+      settings.weeklyExerciseGoal?.weeklyTargetCount ?? DEFAULT_EXERCISE_GOAL.weeklyTargetCount,
+    )
+    setExerciseMinutes(
+      settings.weeklyExerciseGoal?.weeklyTargetMinutes?.toString() ?? String(DEFAULT_EXERCISE_GOAL.weeklyTargetMinutes),
+    )
+  }, [settings])
+
+  const handleSaveName = () => {
+    updateSettings({ userName: userName.trim() || undefined })
+    setEditingName(false)
+    showToast('名字已更新')
+  }
+
+  const handleSavePreferences = () => {
+    updateSettings({
+      dailyWaterGoal,
+      monthlyBudget: monthlyBudget ? Number(monthlyBudget) : undefined,
+      weeklyExerciseGoal: {
+        weeklyTargetCount: exerciseCount,
+        weeklyTargetMinutes: exerciseMinutes ? Number(exerciseMinutes) : undefined,
+      },
+    })
+    showToast('偏好设置已保存')
+  }
+
+  const handleExport = () => {
+    downloadBackup(storeState)
+    showToast('数据已导出')
+  }
+
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      const content = event.target?.result as string
+      const data = parseBackupData(content)
+      if (data) {
+        storeImportData(data)
+        showToast('数据已导入')
+      } else {
+        showToast('导入失败：文件格式不正确', 'error')
+      }
+    }
+    reader.readAsText(file)
+
+    // Reset file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+  }
+
+  const handleReset = () => {
+    resetAllData()
+    showToast('所有数据已重置')
+    setShowResetConfirm(false)
+  }
+
+  return (
+    <div className="pb-24">
+      {/* Header */}
+      <div className="px-4 pt-6 pb-4">
+        <h1 className="text-h1 text-ink-900">设置</h1>
+      </div>
+
+      <div className="px-4 space-y-4">
+        {/* Personal Info */}
+        <Card>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-9 h-9 rounded-full bg-champagne-100 flex items-center justify-center">
+              <User size={18} className="text-champagne-500" />
+            </div>
+            <h2 className="text-body font-medium text-ink-900">个人信息</h2>
+          </div>
+
+          <div>
+            <label className="block text-body-sm text-ink-400 mb-1.5">你的名字</label>
+            {editingName ? (
+              <div className="flex items-center gap-2">
+                <Input
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
+                  placeholder="输入你的名字"
+                  className="flex-1"
+                  onKeyDown={(e) => e.key === 'Enter' && handleSaveName()}
+                  autoFocus
+                />
+                <button
+                  onClick={handleSaveName}
+                  className="w-9 h-9 rounded-full bg-champagne-500 text-white flex items-center justify-center hover:bg-champagne-600 transition-colors"
+                >
+                  <Check size={16} />
+                </button>
+                <button
+                  onClick={() => {
+                    setEditingName(false)
+                    setUserName(settings.userName ?? '')
+                  }}
+                  className="w-9 h-9 rounded-full bg-champagne-100 text-ink-400 flex items-center justify-center hover:bg-champagne-200 transition-colors"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between">
+                <span className="text-body text-ink-700">
+                  {settings.userName || '未设置'}
+                </span>
+                <button
+                  onClick={() => setEditingName(true)}
+                  className="text-ink-300 hover:text-ink-500 transition-colors p-1"
+                >
+                  <Edit3 size={16} />
+                </button>
+              </div>
+            )}
+          </div>
+        </Card>
+
+        {/* Preferences */}
+        <Card>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-9 h-9 rounded-full bg-champagne-100 flex items-center justify-center">
+              <Settings size={18} className="text-champagne-500" />
+            </div>
+            <h2 className="text-body font-medium text-ink-900">偏好设置</h2>
+          </div>
+
+          <div className="space-y-4">
+            {/* Daily water goal */}
+            <div>
+              <label className="block text-body-sm text-ink-400 mb-1.5">每日喝水目标（杯）</label>
+              <Input
+                type="number"
+                min={1}
+                max={20}
+                value={dailyWaterGoal}
+                onChange={(e) => setDailyWaterGoal(Math.max(1, Number(e.target.value)))}
+              />
+            </div>
+
+            {/* Monthly budget */}
+            <div>
+              <label className="block text-body-sm text-ink-400 mb-1.5">月度预算</label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 font-medium">
+                  ¥
+                </span>
+                <Input
+                  type="number"
+                  min={0}
+                  value={monthlyBudget}
+                  onChange={(e) => setMonthlyBudget(e.target.value)}
+                  placeholder="不设限制"
+                  className="pl-7"
+                />
+              </div>
+            </div>
+
+            {/* Weekly exercise goal */}
+            <div>
+              <label className="block text-body-sm text-ink-400 mb-1.5">每周运动目标</label>
+              <div className="flex gap-3">
+                <div className="flex-1">
+                  <label className="block text-caption text-ink-300 mb-1">次数</label>
+                  <Input
+                    type="number"
+                    min={1}
+                    value={exerciseCount}
+                    onChange={(e) => setExerciseCount(Math.max(1, Number(e.target.value)))}
+                  />
+                </div>
+                <div className="flex-1">
+                  <label className="block text-caption text-ink-300 mb-1">分钟数</label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={exerciseMinutes}
+                    onChange={(e) => setExerciseMinutes(e.target.value)}
+                    placeholder="0"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Save preferences */}
+            <Button variant="primary" fullWidth size="sm" onClick={handleSavePreferences}>
+              保存偏好设置
+            </Button>
+          </div>
+        </Card>
+
+        {/* Data Management */}
+        <Card>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-9 h-9 rounded-full bg-champagne-100 flex items-center justify-center">
+              <Database size={18} className="text-champagne-500" />
+            </div>
+            <h2 className="text-body font-medium text-ink-900">数据管理</h2>
+          </div>
+
+          <div className="space-y-3">
+            {/* Export */}
+            <Button variant="secondary" fullWidth onClick={handleExport}>
+              <Download size={16} className="mr-2" />
+              导出数据
+            </Button>
+
+            {/* Import */}
+            <div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json"
+                onChange={handleImport}
+                className="hidden"
+              />
+              <Button
+                variant="secondary"
+                fullWidth
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload size={16} className="mr-2" />
+                导入数据
+              </Button>
+            </div>
+
+            {/* Reset */}
+            <div className="pt-2 border-t border-champagne-100">
+              <Button variant="danger" fullWidth onClick={() => setShowResetConfirm(true)}>
+                <Trash2 size={16} className="mr-2" />
+                重置所有数据
+              </Button>
+            </div>
+          </div>
+        </Card>
+
+        {/* About */}
+        <Card>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-9 h-9 rounded-full bg-champagne-100 flex items-center justify-center">
+              <Info size={18} className="text-champagne-500" />
+            </div>
+            <h2 className="text-body font-medium text-ink-900">关于</h2>
+          </div>
+
+          <div className="text-center py-4">
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <Sparkles size={24} className="text-champagne-500" />
+              <h3 className="text-h2 font-bold text-ink-900">CC's Life</h3>
+            </div>
+            <p className="text-body-sm text-ink-400 mb-1">版本 1.0.0</p>
+            <p className="text-body-sm text-ink-300 max-w-[280px] mx-auto">
+              记录生活，见证成长。CC's Life 帮助你追踪运动、管理开支、记录饮食、反思成长，让每一天都变得更好。
+            </p>
+          </div>
+        </Card>
+      </div>
+
+      {/* Reset confirm */}
+      <ConfirmDialog
+        open={showResetConfirm}
+        title="重置所有数据"
+        message="确定要删除所有数据吗？此操作无法撤销，所有记录将被永久清除。"
+        confirmText="确认重置"
+        cancelText="取消"
+        variant="danger"
+        onConfirm={handleReset}
+        onCancel={() => setShowResetConfirm(false)}
+      />
+    </div>
+  )
+}
